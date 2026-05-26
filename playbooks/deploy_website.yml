@@ -2,6 +2,11 @@
   hosts: web
   become: true
 
+  vars:
+    site_title: "DevExpert Ansible Lab"
+    site_heading: "Hello from Ansible"
+    environment_name: "Development"
+
   tasks:
     - name: Install nginx package
       apt:
@@ -9,22 +14,25 @@
         state: present
         update_cache: true
 
-    - name: Deploy custom index.html
-      copy:
-        dest: /var/www/html/index.html
-        content: |
-          <html>
-          <head>
-            <title>Ansible Lab</title>
-          </head>
-          <body>
-            <h1>Hello from Ansible</h1>
-            <p>This page was deployed automatically by Ansible.</p>
-            <p>Server: {{ inventory_hostname }}</p>
-          </body>
-          </html>
+    - name: Deploy nginx configuration
+      template:
+        src: ../templates/nginx.conf.j2
+        dest: /etc/nginx/sites-available/default
+      notify: Restart nginx
 
-    - name: Start nginx service
+    - name: Deploy website template
+      template:
+        src: ../templates/index.html.j2
+        dest: /var/www/html/index.html
+      notify: Restart nginx
+
+    - name: Ensure nginx is running
       service:
         name: nginx
         state: started
+
+  handlers:
+    - name: Restart nginx
+      service:
+        name: nginx
+        state: restarted
