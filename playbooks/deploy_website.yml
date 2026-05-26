@@ -1,0 +1,30 @@
+- name: Deploy website to web servers
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Install nginx package
+      apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Deploy custom index.html
+      copy:
+        dest: /var/www/html/index.html
+        content: |
+          <html>
+          <head>
+            <title>Ansible Lab</title>
+          </head>
+          <body>
+            <h1>Hello from Ansible</h1>
+            <p>This page was deployed automatically by Ansible.</p>
+            <p>Server: {{ inventory_hostname }}</p>
+          </body>
+          </html>
+
+    - name: Start nginx service
+      service:
+        name: nginx
+        state: started
